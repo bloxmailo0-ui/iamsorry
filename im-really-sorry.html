@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sorry, Arpana</title>
+<meta name="claude:search" content="An interactive apology page. You hold a heart button to let the sender explain, read a personal letter with editable names, pick what they got wrong, and answer whether you forgive them. Soft dusk colors with handwritten lettering. Similar to a digital apology card or sorry letter.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Nunito:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef0fb;--ink:#1d2340;--soft:#5b6188;--paper:#fff;--accent:#d9708f;--accent-ink:#fff;--line:#cfd3ee;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141831;--ink:#eceefb;--soft:#a3a9d4;--paper:#1f2548;--accent:#ef8fac;--accent-ink:#2a1020;--line:#363d70}}
+:root[data-theme="dark"]{--bg:#141831;--ink:#eceefb;--soft:#a3a9d4;--paper:#1f2548;--accent:#ef8fac;--accent-ink:#2a1020;--line:#363d70}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.05rem/1.65 Nunito,system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+main{max-width:34rem;margin:0 auto;padding:2.5rem 1.25rem 4rem}
+h1{font:600 clamp(3.2rem,15vw,5.5rem)/1 Caveat,cursive;margin:3rem 0 .5rem;text-align:center}
+h1 span{display:inline-block;opacity:0;transform:translateY(.3em);animation:in .6s forwards}
+@keyframes in{to{opacity:1;transform:none}}
+.sub{text-align:center;color:var(--soft);margin:0 0 2.5rem}
+.hold{display:block;margin:0 auto;width:9rem;height:9rem;border-radius:50%;border:2px solid var(--line);background:var(--paper);cursor:pointer;position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;color:var(--ink);font:inherit}
+.hold .fill{position:absolute;left:0;right:0;bottom:0;height:0;background:var(--accent);transition:height .1s linear}
+.hold .lbl{position:relative;font-weight:600;padding:0 1rem;display:block}
+.hold:focus-visible,button:focus-visible,input:focus-visible,.chip:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.hint{text-align:center;color:var(--soft);font-size:.9rem;margin-top:1rem;min-height:1.5em}
+#letter{display:none;margin-top:2rem}
+#letter.show{display:block;animation:in .8s forwards;opacity:0}
+.paper{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:1.75rem 1.5rem;box-shadow:0 14px 40px -24px rgba(29,35,64,.5)}
+.names{display:flex;gap:.75rem;flex-wrap:wrap;margin-bottom:1.25rem}
+.names label{flex:1 1 8rem;font-size:.85rem;color:var(--soft)}
+input{width:100%;font:600 1.4rem Caveat,cursive;color:var(--ink);background:transparent;border:0;border-bottom:2px dashed var(--line);padding:.1rem 0}
+.paper p{margin:0 0 1rem}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;margin:.5rem 0 1rem}
+.chip{border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:2rem;padding:.4rem .9rem;font:inherit;font-size:.95rem;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+#fixes{margin:0 0 1.25rem;padding-left:1.2rem;color:var(--soft)}
+#fixes li{margin-bottom:.4rem}
+.sign{font:600 2rem Caveat,cursive;margin:1.5rem 0 0}
+.ask{text-align:center;margin-top:2.5rem}
+.ask h2{font:600 2.4rem Caveat,cursive;margin:0 0 1rem}
+.row{display:flex;gap:1rem;justify-content:center;align-items:center;flex-wrap:wrap}
+.btn{font:600 1rem Nunito,sans-serif;border-radius:2rem;padding:.7rem 1.4rem;cursor:pointer;border:2px solid var(--accent)}
+#yes{background:var(--accent);color:var(--accent-ink);transition:transform .25s}
+#no{background:transparent;color:var(--ink);transition:transform .25s}
+#reply{min-height:3.5rem;margin-top:1.25rem;color:var(--soft)}
+.heart{position:fixed;bottom:-2rem;pointer-events:none;animation:up linear forwards;z-index:9}
+@keyframes up{to{transform:translateY(-110vh) rotate(25deg);opacity:0}}
+.pet{display:block;width:max-content;margin:0 auto 1rem;text-align:center;cursor:pointer;animation:bob 3s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
+.pet svg{display:block;margin:0 auto;overflow:visible}
+.pet:focus-visible{outline:3px solid var(--accent);outline-offset:6px;border-radius:1rem}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.eyes{transform-origin:60px 70px;animation:blink 4s infinite}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.blush{opacity:calc(.3 + var(--b,0)*.7)}
+.tear{animation:tear 1.6s ease-in infinite}
+.t2{animation-delay:.6s}
+@keyframes tear{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(24px);opacity:0}}
+.pet.joy .tear,.pet.happy .tear{display:none}
+.ears{transform-origin:60px 50px}
+.pet.happy{animation:hop .7s ease-out}
+.pet.happy .ears{animation:wig .35s 2}
+@keyframes hop{0%,100%{transform:translateY(0)}30%{transform:translateY(-26px) rotate(-6deg)}60%{transform:translateY(-8px) rotate(5deg)}}
+@keyframes wig{50%{transform:rotate(-8deg)}}
+.bubble{font:600 1.5rem Caveat,cursive;color:var(--accent);min-height:2rem;margin-top:.25rem}
+.spark{position:fixed;pointer-events:none;color:var(--accent);z-index:9;animation:spark .8s forwards}
+@keyframes spark{to{transform:translateY(-22px) scale(0) rotate(90deg);opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+#letter.show .paper>*{animation:rise .6s both}
+#letter.show .paper>:nth-child(2){animation-delay:.2s}#letter.show .paper>:nth-child(3){animation-delay:.4s}#letter.show .paper>:nth-child(4){animation-delay:.6s}#letter.show .paper>:nth-child(5){animation-delay:.8s}#letter.show .paper>:nth-child(6){animation-delay:1s}#letter.show .paper>:nth-child(7){animation-delay:1.2s}#letter.show .paper>:nth-child(8){animation-delay:1.4s}
+#fixes li{animation:rise .4s}
+.chip{transition:transform .15s,background .2s}.chip:hover{transform:translateY(-2px) rotate(-1.5deg)}.chip:active{transform:scale(.92)}
+.btn:hover{filter:brightness(1.08)}
+@media (prefers-reduced-motion:reduce){h1 span,#letter.show{animation:none;opacity:1;transform:none}.heart,.spark{display:none}.pet,.pet *,#letter.show .paper>*,#fixes li{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <h1 aria-label="I’m really sorry" id="title"></h1>
+  <div class="pet" id="pet" role="button" tabindex="0" aria-label="Tap the sorry bunny">
+    <svg viewBox="0 0 120 120" width="130" height="130" aria-hidden="true">
+      <g class="ears"><ellipse cx="40" cy="26" rx="11" ry="26" fill="#fff" stroke="#cfd3ee" stroke-width="2"/><ellipse cx="80" cy="26" rx="11" ry="26" fill="#fff" stroke="#cfd3ee" stroke-width="2"/><ellipse cx="40" cy="28" rx="5" ry="17" fill="#f6b8c9"/><ellipse cx="80" cy="28" rx="5" ry="17" fill="#f6b8c9"/></g>
+      <circle cx="60" cy="72" r="38" fill="#fff" stroke="#cfd3ee" stroke-width="2"/>
+      <g class="eyes"><ellipse cx="46" cy="70" rx="4" ry="5" fill="#1d2340"/><ellipse cx="74" cy="70" rx="4" ry="5" fill="#1d2340"/></g>
+      <ellipse class="blush" cx="35" cy="81" rx="7" ry="4" fill="#f4a3bb"/><ellipse class="blush" cx="85" cy="81" rx="7" ry="4" fill="#f4a3bb"/>
+      <path id="mouth" d="M54 89 Q60 83 66 89" stroke="#1d2340" fill="none" stroke-width="2.5" stroke-linecap="round"/>
+      <circle class="tear t1" cx="44" cy="77" r="3" fill="#8ec5f5"/><circle class="tear t2" cx="76" cy="77" r="3" fill="#8ec5f5"/>
+    </svg>
+    <div class="bubble" id="bubble"></div>
+  </div>
+  <p class="sub">Arpana, there’s something I want to say properly.</p>
+
+  <button class="hold" id="hold" aria-label="Press and hold to read the letter">
+    <span class="fill" id="fill"></span><span class="lbl" id="lbl">Hold here</span>
+  </button>
+  <div class="hint" id="hint">Hold the circle until it fills. (Or press Enter.)</div>
+
+  <section id="letter" aria-live="polite">
+    <div class="paper">
+      <div class="names">
+        <label>To<input id="to" value="Arpana" maxlength="24" autocomplete="off"></label>
+        <label>From<input id="from" value="Sabin" maxlength="24" autocomplete="off"></label>
+      </div>
+      <p>Dear <b id="toT">Arpana</b>,</p>
+      <p>I’ve been thinking about it nonstop. I’m really sorry. Not the quick, please-stop-being-upset kind of sorry. The kind where I understand that I hurt you.</p>
+      <p>Tap what I got wrong:</p>
+      <div class="chips" id="chips"></div>
+      <ul id="fixes"></ul>
+      <p>You don’t have to say it’s okay. I just wanted you to know that you matter more to me than being right.</p>
+      <p class="sign">— <span id="fromT">Sabin</span></p>
+    </div>
+
+    <div class="ask">
+      <h2>Can you forgive me?</h2>
+      <div class="row">
+        <button class="btn" id="yes">Yes, I forgive you</button>
+        <button class="btn" id="no">Not yet</button>
+      </div>
+      <div id="reply"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var t="I’m really sorry".split(" ");
+  var h=$("title");
+  t.forEach(function(w,i){var s=document.createElement("span");s.textContent=w;s.style.animationDelay=(.3+i*.45)+"s";h.appendChild(s);h.appendChild(document.createTextNode(" "))});
+
+  var hold=$("hold"),fill=$("fill"),hint=$("hint"),letter=$("letter"),p=0,timer=null,done=false;
+  function tick(){p+=4;fill.style.height=Math.min(p,100)+"%";mood(p);
+    if(p>=100){stop();reveal()}}
+  function start(e){if(done)return;if(e&&e.preventDefault&&e.type!=="keydown")e.preventDefault();if(timer)return;timer=setInterval(tick,60);$("lbl").textContent="Keep holding…"}
+  function stop(){clearInterval(timer);timer=null;if(!done){var d=setInterval(function(){if(timer||done){clearInterval(d);return}p=Math.max(0,p-6);fill.style.height=p+"%";mood(p);if(p<=0){clearInterval(d);$("lbl").textContent="Hold here"}},40)}}
+  function reveal(){done=true;$("lbl").textContent="♥";pet.classList.add("joy","happy");setTimeout(function(){pet.classList.remove("happy")},900);hint.textContent="";letter.classList.add("show");setTimeout(function(){letter.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"})},150);hearts(10)}
+  ["pointerdown"].forEach(function(n){hold.addEventListener(n,start)});
+  ["pointerup","pointerleave","pointercancel"].forEach(function(n){hold.addEventListener(n,stop)});
+  hold.addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" ")&&!e.repeat){e.preventDefault();start(e)}});
+  hold.addEventListener("keyup",function(e){if(e.key==="Enter"||e.key===" ")stop()});
+  hold.addEventListener("contextmenu",function(e){e.preventDefault()});
+
+  function bind(inp,out,def){inp.addEventListener("input",function(){out.textContent=inp.value.trim()||def})}
+  bind($("to"),$("toT"),"Arpana");bind($("from"),$("fromT"),"Sabin");
+
+  var pet=$("pet"),mouth=$("mouth"),bub=$("bubble");
+  function mood(v){
+    pet.style.setProperty("--b",Math.min(v/100,1));
+    mouth.setAttribute("d",v>66?"M52 85 Q60 94 68 85":v>33?"M54 88 L66 88":"M54 89 Q60 83 66 89");
+    bub.textContent=v>=100?"Yay, you stayed! ♥":v>66?"Almost there…":v>33?"Don’t let go, Arpana!":"Sabin is so sorry…";
+  }
+  mood(0);
+  var says=["Hehe, that tickles!","Sabin misses your smile.","Sorry sorry sorry!","I’m a very sorry bunny.","Arpana is the best!","Boop! ♥"];
+  var si=0;
+  function poke(){
+    pet.classList.remove("happy");void pet.offsetWidth;pet.classList.add("happy");
+    mouth.setAttribute("d","M52 85 Q60 94 68 85");
+    bub.textContent=says[si++%says.length];hearts(4);
+    setTimeout(function(){pet.classList.remove("happy")},900);
+  }
+  pet.addEventListener("click",poke);
+  pet.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();poke()}});
+  var last=0;
+  document.addEventListener("pointermove",function(e){
+    var n=Date.now();if(n-last<70||matchMedia("(prefers-reduced-motion:reduce)").matches)return;last=n;
+    var s=document.createElement("span");s.className="spark";s.textContent=["✦","♥","✧"][n%3];
+    s.style.left=e.clientX+"px";s.style.top=e.clientY+"px";s.style.fontSize=(.7+Math.random()*.7)+"rem";
+    document.body.appendChild(s);setTimeout(function(){s.remove()},850);
+  });
+
+  var wrongs=[
+    ["I wasn’t listening","I’ll put the phone down and actually hear you out."],
+    ["I said something unkind","I’ll think before I speak, and own it fast when I slip."],
+    ["I broke a promise","I’ll make fewer promises and keep every one I make."],
+    ["I didn’t show up","I’ll be there when it counts, on time and fully present."],
+    ["I got defensive","I’ll say “you’re right” sooner, and mean it."]
+  ];
+  var fixes=$("fixes");
+  wrongs.forEach(function(w,i){
+    var b=document.createElement("button");b.className="chip";b.textContent=w[0];b.setAttribute("aria-pressed","false");
+    b.addEventListener("click",function(){
+      var on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);
+      var li=$("fx"+i);
+      if(on){li=document.createElement("li");li.id="fx"+i;li.textContent=w[1];fixes.appendChild(li)}else if(li){li.remove()}
+    });
+    $("chips").appendChild(b);
+  });
+
+  function hearts(n){
+    if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+    for(var i=0;i<n;i++){var s=document.createElement("span");s.className="heart";s.textContent=["♥","💗","💞","🌸","✨"][i%5];
+      s.style.left=Math.random()*95+"vw";s.style.fontSize=(1+Math.random()*1.6)+"rem";
+      s.style.animationDuration=(3+Math.random()*3)+"s";s.style.animationDelay=(Math.random()*.8)+"s";
+      document.body.appendChild(s);setTimeout(function(x){x.remove()},7500,s)}
+  }
+  var nos=0,notes=["That’s fair. Take all the time you need.","I’ll wait, and I’ll keep showing up.","Still sorry. No pressure at all.","Whenever you’re ready. I’m not going anywhere."];
+  $("no").addEventListener("click",function(){
+    $("reply").textContent=notes[Math.min(nos,notes.length-1)];nos++;
+    pet.classList.remove("joy","happy");mouth.setAttribute("d","M54 89 Q60 83 66 89");bub.textContent="Okay… I’ll wait, Arpana.";
+    $("yes").style.transform="scale("+Math.min(1+nos*.12,1.5)+")";
+    $("no").style.transform="scale("+Math.max(1-nos*.1,.7)+")";
+  });
+  $("yes").addEventListener("click",function(){
+    $("reply").textContent="Thank you. Truly. I’ll make it up to you.";hearts(60);
+    pet.classList.add("joy");pet.classList.remove("happy");void pet.offsetWidth;pet.classList.add("happy");
+    mouth.setAttribute("d","M52 85 Q60 94 68 85");bub.textContent="Arpana forgave Sabin!! ♥";
+  });
+})();
+</script>
+</body>
+</html>
